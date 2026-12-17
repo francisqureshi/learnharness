@@ -22,13 +22,13 @@ buildNpmPackage {
         map (name: lib.fileset.maybeMissing (../plugins + "/${id}/${name}")) [
           "src" "scripts" "tests" "licenses" ".gitignore" "README.md" "LICENSE"
           "THIRD-PARTY.md" "FSRS-LICENSE.txt" "manifest.json" "package.json" "package-lock.json" "tsconfig.json"
-        ]) [ "flashcards" "coding-questions" "drawing-pad" "rich-code-blocks" "ui-showcase" ]))
+        ]) [ "flashcards" "coding-questions" "drawing-pad" "rich-code-blocks" "session-notes" "ui-showcase" ]))
       ../package.json ../package-lock.json ../config.ts ../next.config.ts
       ../tsconfig.json ../next-env.d.ts ../postcss.config.mjs ../proxy.ts
       ../LICENSE
     ];
   };
-  npmDepsHash = "sha256-ink0rVziD1xk3dVq9ORWXIe03ISSlpDuBfXtzDBBNbA=";
+  npmDepsHash = "sha256-cfnQ56LWdJbmdgSmylOfkZA6CivOQdj/nAjk66xkXYc=";
   nativeBuildInputs = [ makeWrapper autoPatchelfHook ];
   buildInputs = [ stdenv.cc.cc.lib fontconfig ];
   ELECTRON_SKIP_BINARY_DOWNLOAD = "1";

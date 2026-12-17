@@ -1,5 +1,6 @@
 import { isIOSKeyboard } from "./keyboard-platform";
 import type { PluginQuestionEditorKey } from "../src/core/index.ts";
+import { rightPanelOrigin } from "./right-panel-state";
 
 // Private host seam, deliberately not a public keyboard/field-scope SDK.
 const claimed = new WeakSet<object>();
@@ -28,6 +29,7 @@ export function composingQuestionKey(event: { isComposing?: boolean; keyCode?: n
 export function capturePluginQuestionKey(event: KeyboardEvent): void {
 	if (event.key === "Enter" && isIOSKeyboard()) return;
 	if (composingQuestionKey(event)) { composing.add(event); return; }
+	if (rightPanelOrigin(event.target)) return;
 	const current = owner;
 	if (!current?.eligible(event.key)) return;
 	const claim = () => { claimed.add(event); event.preventDefault(); };

@@ -2,10 +2,11 @@
 let
   ids = builtins.fromJSON (builtins.readFile ../core-plugins.json);
   hashes = {
+    session-notes = "sha256-W4oppYORePRse7WtIrqWjE17CpvBDW0CyoluqXjavso=";
     flashcards = "sha256-AGjSn0TFK8jx3VpgAROg9fjhZ7gT6CKBD6vr+FbZJKE=";
-    coding-questions = "sha256-qge3Z50q70bjCRgYAnSezG3Jx4y64wvJYepp7511hAM=";
-    drawing-pad = "sha256-SbiwseLd9dhSBNDTbr9jfbr6zruoYH5pXUSb2I6roJY=";
-    rich-code-blocks = "sha256-2wt84ICmHf7YywZzLQRVswMBg99OAp43nnt9tJZcupw=";
+    coding-questions = "sha256-95Q9fjKMj4Whb2c17xOyFXgJc4rd/eYbA0ALEMHvr0E=";
+    drawing-pad = "sha256-q0w82niZmMYY21blDGJNpov0Lq+SNAwBQbbzlGIvMuM=";
+    rich-code-blocks = "sha256-gEwEhb25vbkUqsSOJKcgb5479wFNywDYa/gGDCtdCX8=";
   };
   buildPlugin = id: let
     root = ../plugins + "/${id}";

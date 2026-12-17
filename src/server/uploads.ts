@@ -16,10 +16,11 @@ export function uploadsStatusResponse(request: Request) {
 	return Response.json({ enabled: process.env.LH_SHARED_SERVER === "1", active: activeUploads() }, { headers });
 }
 
+// Runtime storage only. Tracing the dynamic uploads path also picks up app/api/uploads.
 /** One raw file per request. Bound streamed bytes, keep private partials, and
  * publish a reference only after closing and atomically renaming the file.
  * Same-origin protection complements the deployment's private network gate. */
-export async function uploadResponse(request: Request, root = path.join(PATHS.data, "uploads")): Promise<Response> {
+export async function uploadResponse(request: Request, root = path.join(/* turbopackIgnore: true */ PATHS.data, "uploads")): Promise<Response> {
 	const refusal = apiRequestRefusal(request);
 	if (refusal) return error(refusal, 403);
 	if (process.env.LH_SHARED_SERVER !== "1") return error("Uploads are unavailable on this server.", 404);
@@ -36,8 +37,8 @@ export async function uploadResponse(request: Request, root = path.join(PATHS.da
 	let completed = false;
 	try {
 		await mkdir(root, { recursive: true, mode: 0o700 });
-		directory = await mkdtemp(path.join(root, "file-"));
-		const temporary = path.join(directory, ".partial");
+		directory = await mkdtemp(path.join(/* turbopackIgnore: true */ root, "file-"));
+		const temporary = path.join(/* turbopackIgnore: true */ directory, ".partial");
 		const file = await open(temporary, "wx", 0o600);
 		let size = 0;
 		try {
@@ -50,7 +51,7 @@ export async function uploadResponse(request: Request, root = path.join(PATHS.da
 			}
 			await file.sync();
 		} finally { await file.close(); }
-		const destination = path.join(directory, name);
+		const destination = path.join(/* turbopackIgnore: true */ directory, name);
 		await rename(temporary, destination);
 		completed = true;
 		return Response.json({ path: destination, name, size }, { status: 201, headers });
