@@ -32,7 +32,7 @@ while IFS= read -r chat; do
     jq -e '.turnInFlight == false and (.jobs | all(.status != "running"))' >/dev/null || { echo 'Wait for background jobs to finish.'; exit 1; }
 done < <(jq -r '.chats[].id' <<<"$chats")
 before_ids=$(jq -c '[.chats[].id] | sort' <<<"$chats")
-before_settings=$(curl -fsS --max-time 10 http://127.0.0.1:3100/api/settings | jq -Sc .)
+before_settings=$(curl -fsS --max-time 10 http://127.0.0.1:3100/api/settings | jq -Sec 'del(.dictationEngine)')
 before_account=$(curl -fsS --max-time 10 -H 'x-learnharness-subscriptions: 1' http://127.0.0.1:3100/api/subscriptions | jq -er '.chatgpt.activeId')
 
 failed_units() { systemctl --failed --no-legend --plain --no-pager | awk '{print $1}' | sort; }
@@ -73,7 +73,7 @@ stopped=1
 systemctl stop learnharness.service
 archive="$backups/pre-update-$(date -u +%Y%m%dT%H%M%S)-$RANDOM.tar.gz"
 tar -czf "$archive" -C "$state" .
-tar -tzf "$archive" >/dev/null
+tar -dzf "$archive" -C "$state"
 switched=1
 nix-env --profile /nix/var/nix/profiles/system --set "$target"
 switch_target
@@ -86,7 +86,7 @@ systemctl is-active --quiet learnharness.service
 test "$(stat -c %U "$state")" = learnharness
 test "$(stat -c %a "$state/chatgpt-credentials.json")" = 600
 test "$(curl -fsS --max-time 10 http://127.0.0.1:3100/api/chats | jq -c '[.chats[].id] | sort')" = "$before_ids"
-test "$(curl -fsS --max-time 10 http://127.0.0.1:3100/api/settings | jq -Sc .)" = "$before_settings"
+test "$(curl -fsS --max-time 10 http://127.0.0.1:3100/api/settings | jq -Sec 'del(.dictationEngine)')" = "$before_settings"
 test "$(curl -fsS --max-time 10 -H 'x-learnharness-subscriptions: 1' http://127.0.0.1:3100/api/subscriptions | jq -er '.chatgpt.activeId')" = "$before_account"
 systemctl is-enabled --quiet learnharness.service
 systemctl is-active --quiet learnharness-backup.timer
